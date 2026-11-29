@@ -108,6 +108,17 @@
     "hoursNote": "Consultations à domicile possibles pour les personnes dans l'incapacité de se déplacer · à 10 minutes de Commercy et Ligny-en-Barrois — Secteur Toul",
     "mapUrl": "https://www.google.com/maps?q=M%C3%A9nil-la-Horgne%2055190&output=embed"
   },
+  "encart": {
+    "enabled": true,
+    "until": "2027-01-06",
+    "kicker": "Noël 2026",
+    "title": "Les cartes cadeaux sont arrivées",
+    "text": "Offrez un moment de bien-être : toutes mes prestations peuvent être converties en carte cadeau.\nEnvoi par e-mail ou remise en main propre.\nRèglement par chèque, espèces ou virement.",
+    "buttonLabel": "Commander par téléphone",
+    "video": "img/noel-cartes-cadeaux.mp4",
+    "sound": false,
+    "poster": "img/noel-cartes-cadeaux.jpg"
+  },
   "annonce": {
     "enabled": false,
     "text": ""

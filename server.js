@@ -133,10 +133,15 @@ const upload = multer({
     }
   },
 });
+const VIDEO_MAX_MO = 6; // vidéos plus légères que les images autorisées : chargement rapide sur téléphone
 app.post('/api/upload', requireAuth, (req, res) => {
   upload.single('file')(req, res, (err) => {
-    if (err) return res.status(400).json({ error: err.message });
+    if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Fichier trop lourd (20 Mo maximum).' : err.message });
     if (!req.file) return res.status(400).json({ error: 'Aucun fichier reçu.' });
+    if (req.file.mimetype === 'video/mp4' && req.file.size > VIDEO_MAX_MO * 1024 * 1024) {
+      fs.unlink(req.file.path, () => {});
+      return res.status(400).json({ error: 'Vidéo trop lourde : ' + VIDEO_MAX_MO + ' Mo maximum.' });
+    }
     res.json({ url: '/uploads/' + req.file.filename, name: req.file.originalname });
   });
 });
@@ -660,7 +665,10 @@ async function sendPush(title, body, url) {
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', fallthrough: false }));
 // La console admin n'est servie que sur le domaine canonique. Ailleurs (ancien sous-domaine
 // laeti-admin.lamidetlm.com, conservé pour /api /uploads /r) -> 301 vers laeti-bienfaits.fr/admin/.
-function adminCanonicalHost(req) { return (req.headers.host || '').toLowerCase().indexOf('laeti-bienfaits.fr') !== -1; }
+function adminCanonicalHost(req) {
+  const host = (req.headers.host || '').toLowerCase();
+  return host.indexOf('laeti-bienfaits.fr') !== -1 || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host); // + essais en local
+}
 app.use('/admin', (req, res, next) => {
   if (req.headers.host && !adminCanonicalHost(req)) return res.redirect(301, 'https://laeti-bienfaits.fr' + req.originalUrl);
   next();
@@ -669,6 +677,6 @@ app.use('/admin', express.static(path.join(__dirname, 'admin'), { extensions: ['
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.get('/', (req, res) => res.redirect(req.headers.host && !adminCanonicalHost(req) ? 'https://laeti-bienfaits.fr/admin/' : '/admin/'));
 
-app.listen(PORT, () => {
+app.listen(PORT, process.env.HOST || undefined, () => { // HOST=127.0.0.1 en local : pas d'accès depuis le réseau
   console.log('[laeti-admin] écoute sur :' + PORT + ' — données dans ' + DATA_DIR);
 });

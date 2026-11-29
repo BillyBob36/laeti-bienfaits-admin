@@ -343,6 +343,7 @@ function renderField(field, path) {
     const el = document.createElement(field.type === 'textarea' ? 'textarea' : 'input');
     el.className = 'f-input';
     if (field.type === 'textarea') el.rows = field.rows || 4;
+    else if (field.inputType) el.type = field.inputType; // ex. 'date' -> valeur AAAA-MM-JJ
     el.value = getPath(State.content, path) != null ? getPath(State.content, path) : '';
     el.addEventListener('input', () => { setPath(State.content, path, el.value); markDirty(); });
     wrap.appendChild(el);
@@ -359,10 +360,11 @@ function renderField(field, path) {
     cb.checked = !!getPath(State.content, path);
     const sl = document.createElement('span'); sl.className = 'slider';
     const txt = document.createElement('span'); txt.className = 'switch-txt';
-    txt.textContent = cb.checked ? 'Affiché' : 'Masqué';
+    const onTxt = field.on || 'Affiché', offTxt = field.off || 'Masqué';
+    txt.textContent = cb.checked ? onTxt : offTxt;
     cb.addEventListener('change', () => {
       setPath(State.content, path, cb.checked);
-      txt.textContent = cb.checked ? 'Affiché' : 'Masqué';
+      txt.textContent = cb.checked ? onTxt : offTxt;
       markDirty();
     });
     sw.append(cb, sl, txt);
@@ -376,13 +378,17 @@ function renderField(field, path) {
 
 function renderImage(path, field) {
   const box = document.createElement('div'); box.className = 'img-field';
-  const cur = getPath(State.content, path) || '';
-  const isVideo = /\.mp4($|\?)/i.test(cur);
-  const prev = document.createElement(isVideo ? 'video' : 'img');
-  prev.className = 'img-prev';
-  if (isVideo) { prev.muted = true; prev.loop = true; prev.playsInline = true; prev.controls = true; }
-  prev.src = resolveImg(cur);
-  if (!cur) prev.classList.add('empty');
+  let prev = null;
+  function showPrev(url) { // aperçu <video> pour un MP4, <img> sinon ; case vide si aucun fichier
+    const isVideo = /\.mp4($|\?)/i.test(url || '');
+    const el = document.createElement(isVideo ? 'video' : 'img');
+    el.className = 'img-prev';
+    if (isVideo) { el.muted = true; el.loop = true; el.playsInline = true; el.controls = true; }
+    if (url) el.src = resolveImg(url); else el.classList.add('empty');
+    if (prev) prev.replaceWith(el); else box.appendChild(el);
+    prev = el;
+  }
+  showPrev(getPath(State.content, path) || '');
   const controls = document.createElement('div'); controls.className = 'img-ctl';
   const pick = document.createElement('label'); pick.className = 'btn-mini'; pick.textContent = '📷 Changer';
   const input = document.createElement('input'); input.type = 'file';
@@ -391,16 +397,33 @@ function renderImage(path, field) {
   const status = document.createElement('span'); status.className = 'img-status';
   input.addEventListener('change', async () => {
     const file = input.files && input.files[0]; if (!file) return;
+    if (field.accept === 'video/mp4' && file.type !== 'video/mp4') { status.textContent = '⚠ Choisissez une vidéo au format MP4.'; input.value = ''; return; }
+    if (field.maxMB && file.size > field.maxMB * 1024 * 1024) {
+      status.textContent = '⚠ Fichier trop lourd (' + (file.size / 1048576).toFixed(1).replace('.', ',') + ' Mo) : ' + field.maxMB + ' Mo maximum.';
+      input.value = ''; return;
+    }
     status.textContent = 'Envoi…'; pick.classList.add('loading');
     try {
       const url = await uploadFile(file);
       setPath(State.content, path, url); markDirty();
-      prev.src = resolveImg(url); prev.classList.remove('empty'); status.textContent = '✓';
+      showPrev(url); status.textContent = '✓';
+      if (del) del.style.display = '';
     } catch (e) { status.textContent = '⚠ ' + e.message; }
     pick.classList.remove('loading'); input.value = '';
   });
-  controls.appendChild(pick); controls.appendChild(status);
-  box.appendChild(prev); box.appendChild(controls);
+  controls.appendChild(pick);
+  let del = null;
+  if (field.removable) { // ex. retirer la vidéo pour n'afficher que la photo
+    del = document.createElement('button'); del.type = 'button'; del.className = 'btn-mini'; del.textContent = '🗑 Retirer';
+    del.addEventListener('click', () => {
+      setPath(State.content, path, ''); markDirty();
+      showPrev(''); status.textContent = ''; del.style.display = 'none';
+    });
+    if (!getPath(State.content, path)) del.style.display = 'none';
+    controls.appendChild(del);
+  }
+  controls.appendChild(status);
+  box.appendChild(controls);
   return box;
 }
 
