@@ -287,10 +287,31 @@ function showPushHelp() {
   var be = document.getElementById('push-enable'); if (be) be.onclick = enablePush;
 }
 
+// Organisation du menu : « Cabinet » (ce que voient les clientes) puis « Site web » (ce que voient les visiteurs).
+// Une section absente de cette liste s'ajoute à la fin, pour ne jamais disparaître du menu.
+const NAV_LAYOUT = [
+  { group: 'Cabinet' }, 'rdv', 'patients', 'sms',
+  { group: 'Site web' },
+  { sub: 'À la une' }, 'annonce', 'encart',
+  { sub: 'Sections de la page' }, 'tarifs', 'evenements', 'formations', 'faq', 'galerie', 'contact',
+];
+
 function renderNav() {
   const nav = document.getElementById('side-nav');
   nav.innerHTML = '';
-  State.schema.forEach((sec) => {
+  const byId = {}; State.schema.forEach((s) => { byId[s.id] = s; });
+  const listed = NAV_LAYOUT.filter((x) => typeof x === 'string');
+  const entries = NAV_LAYOUT.filter((x) => typeof x !== 'string' || byId[x])
+    .concat(State.schema.filter((s) => listed.indexOf(s.id) < 0).map((s) => s.id));
+  entries.forEach((x) => {
+    if (typeof x !== 'string') {
+      const h = document.createElement('div');
+      h.className = x.group ? 'nav-group' : 'nav-sub';
+      h.textContent = x.group || x.sub;
+      nav.appendChild(h);
+      return;
+    }
+    const sec = byId[x];
     const b = document.createElement('button');
     b.className = 'nav-item' + (sec.id === State.section ? ' active' : '');
     b.dataset.id = sec.id;

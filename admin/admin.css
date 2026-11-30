@@ -44,7 +44,12 @@ body.login{display:grid;place-items:center;background:#2b3a26 radial-gradient(12
 .side-nav::-webkit-scrollbar-button{display:none;height:0;}
 @supports not selector(::-webkit-scrollbar){.side-nav{scrollbar-width:thin;scrollbar-color:rgba(169,194,163,.35) transparent;}}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;color:rgba(255,255,255,.82);
-  font-family:inherit;font-size:14.5px;font-weight:500;padding:11px 14px;border-radius:10px;cursor:pointer;transition:background .14s,color .14s;}
+  font-family:inherit;font-size:14.5px;font-weight:500;padding:9px 14px;border-radius:10px;cursor:pointer;transition:background .14s,color .14s;}
+/* Titres de groupes du menu (Cabinet, Site web) et sous-titres (À la une, Sections de la page) */
+.nav-group{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-bd);padding:14px 14px 6px;}
+.nav-group:first-child{padding-top:4px;}
+.nav-group:not(:first-child){margin-top:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:18px;}
+.nav-sub{font-size:12px;color:rgba(255,255,255,.45);padding:8px 14px 3px;}
 .nav-item:hover{background:rgba(255,255,255,.08);color:#fff;}
 .nav-item.active{background:var(--terra);color:#fff;font-weight:600;}
 .nav-ico{flex:none;width:20px;height:20px;display:grid;place-items:center;opacity:.95;}
