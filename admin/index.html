@@ -12,10 +12,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
 <script>
-  // Base du site public (pour « Voir le site » + prévisualiser les images d'origine "img/...")
+  // Base du site public (pour « Voir le site » + prévisualiser les images d'origine "img/...").
+  // En ligne, la console est servie sous /admin/ du site lui-même (laeti-bienfaits.fr) : même origine.
   window.LB_SITE_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
     ? 'http://localhost:8788/site/deploy/preview/strict-v1-editorial/'
-    : 'https://laeti.lamidetlm.com/preview/strict-v1-editorial/';
+    : location.origin + '/';
 </script>
 </head>
 <body class="login">

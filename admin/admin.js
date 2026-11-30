@@ -383,7 +383,7 @@ function renderImage(path, field) {
     const isVideo = /\.mp4($|\?)/i.test(url || '');
     const el = document.createElement(isVideo ? 'video' : 'img');
     el.className = 'img-prev';
-    if (isVideo) { el.muted = true; el.loop = true; el.playsInline = true; el.controls = true; }
+    if (isVideo) { el.muted = true; el.loop = true; el.playsInline = true; el.controls = true; el.preload = 'metadata'; }
     if (url) el.src = resolveImg(url); else el.classList.add('empty');
     if (prev) prev.replaceWith(el); else box.appendChild(el);
     prev = el;

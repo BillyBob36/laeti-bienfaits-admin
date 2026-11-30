@@ -36,6 +36,13 @@ body.login{display:grid;place-items:center;background:#2b3a26 radial-gradient(12
 .side-logo span{color:var(--terra);}
 .side-sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-bd);margin-top:3px;}
 .side-nav{flex:1;overflow-y:auto;padding:12px 12px;display:flex;flex-direction:column;gap:3px;}
+/* Barre de défilement du menu, assortie au fond vert (fine, sans flèches) */
+.side-nav::-webkit-scrollbar{width:8px;}
+.side-nav::-webkit-scrollbar-track{background:transparent;}
+.side-nav::-webkit-scrollbar-thumb{background:rgba(169,194,163,.28);border-radius:8px;border:2px solid var(--green);}
+.side-nav::-webkit-scrollbar-thumb:hover{background:rgba(169,194,163,.5);}
+.side-nav::-webkit-scrollbar-button{display:none;height:0;}
+@supports not selector(::-webkit-scrollbar){.side-nav{scrollbar-width:thin;scrollbar-color:rgba(169,194,163,.35) transparent;}}
 .nav-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;color:rgba(255,255,255,.82);
   font-family:inherit;font-size:14.5px;font-weight:500;padding:11px 14px;border-radius:10px;cursor:pointer;transition:background .14s,color .14s;}
 .nav-item:hover{background:rgba(255,255,255,.08);color:#fff;}
